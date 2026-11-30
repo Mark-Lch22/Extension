@@ -3,11 +3,11 @@ export default defineContentScript({
   async main(ctx) {
     const s = await browser.storage.local.get(['stars', 'sidebar', 'reactions', 'bots']);
     let css = '';
-    if (s.stars) css += '.starring-container { display: none !important; }';
+    if (s.stars) css += '.starring-container, li:has([data-testid*="star-button"]) { display: none !important; }';
     if (s.sidebar) css += '.Layout-sidebar, [class*="sidebarSection__"] { display: none !important; }';
     if (s.reactions) css += '.comment-reactions { display: none !important; }';
     // bot authors link to /apps/<name> instead of a user profile
-    if (s.bots) css += '.js-timeline-item:has(a.author[href^="/apps/"]) { display: none !important; }';
+    if (s.bots) css += '.js-timeline-item:has(a.author[href^="/apps/"]), [data-testid="timeline-item"]:has(a[data-testid="avatar-link"][href^="/apps/"]), article:has(a[data-testid="avatar-link"][href^="/apps/"]) { display: none !important; }';
     const style = document.createElement('style');
     style.textContent = css;
     document.head.append(style);
