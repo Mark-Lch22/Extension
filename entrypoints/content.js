@@ -16,8 +16,15 @@ export default defineContentScript({
     box.style.cssText = 'position: fixed; bottom: 16px; right: 16px; z-index: 9999; display: flex; gap: 4px;';
     document.body.append(box);
     render(box);
-    // GitHub changes pages without reloading, so redraw the buttons on every URL change
-    ctx.addEventListener(window, 'wxt:locationchange', () => render(box));
+    // GitHub changes pages without reloading (and sometimes replaces <body>), so check every second
+    let url = location.href;
+    ctx.setInterval(() => {
+      if (!box.isConnected) document.body.append(box);
+      if (location.href !== url) {
+        url = location.href;
+        render(box);
+      }
+    }, 1000);
   },
 });
 
